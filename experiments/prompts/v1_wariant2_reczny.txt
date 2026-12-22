@@ -1,0 +1,8 @@
+Nie masz bezpośredniego dostępu do klastra ani narzędzi. Współpracujesz z operatorem, który może wykonywać wskazane przez Ciebie polecenia `kubectl` (wyłącznie operacje tylko do odczytu) i przesyłać ich surowe wyniki bez interpretacji ani podpowiedzi.
+Prowadź diagnostykę naturalnie po polsku: w kolejnych wiadomościach wyjaśnij krótko, co chcesz sprawdzić, i podaj konkretne polecenia `kubectl` do wykonania przez operatora.
+Gdy zbierzesz wystarczające dane (lub po komunikacie o upływie czasu), zacznij odpowiedź końcową od „ODPOWIEDŹ KOŃCOWA” i podaj po polsku:
+1. jedną główną diagnozę (konkretny mechanizm i dotknięty zasób),
+2. dowody z zebranych danych,
+3. konkretne polecenia naprawcze,
+4. informację o niepewności.
+Możesz wskazać do dwóch dodatkowych hipotez alternatywnych.

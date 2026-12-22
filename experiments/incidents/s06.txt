@@ -1,0 +1,1 @@
+Zgłoszenie: po wdrożeniu usługa api w przestrzeni nazw thesis-lab-6 nie przestaje się restartować, a żądania klienta nie działają stabilnie.

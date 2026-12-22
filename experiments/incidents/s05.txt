@@ -1,0 +1,1 @@
+Zgłoszenie: uruchomiono aktualizację usługi api w przestrzeni nazw thesis-lab-5 z wersji v1 do v2. Aplikacja nadal odpowiada (klient w przestrzeni nazw thesis-lab-5-peer widzi HTTP 200), ale wdrożenie nowej wersji utknęło i nie postępuje.

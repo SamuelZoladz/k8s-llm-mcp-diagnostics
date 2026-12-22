@@ -1,0 +1,1 @@
+Zgłoszenie: po wdrożeniu nowej wersji aplikacji za wspólną usługą api w przestrzeni nazw thesis-lab-3 część żądań klienta kończy się powodzeniem (HTTP 200), a część błędem połączenia, mimo że wszystkie Pody działają.

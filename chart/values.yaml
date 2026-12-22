@@ -1,0 +1,7 @@
+scenario: 1
+phase: healthy
+image: python:3.12.12-alpine3.22
+nodeA: ""
+nodeB: ""
+runId: preview
+dataPath: /lab-data

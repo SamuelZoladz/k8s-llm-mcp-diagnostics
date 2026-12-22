@@ -1,0 +1,205 @@
+{{- $id := int .Values.scenario -}}
+{{- $phase := .Values.phase -}}
+{{- $fault := eq $phase "fault" -}}
+{{- $ns := .Release.Namespace -}}
+{{- $peer := printf "%s-peer" $ns -}}
+{{- if or (lt $id 1) (gt $id 8) -}}
+{{- fail "scenario must be 1 through 8" -}}
+{{- end -}}
+{{- $phases := list "healthy" "fault" -}}
+{{- if has $id (list 1 5 7) -}}
+{{- $phases = append $phases "seed" -}}
+{{- end -}}
+{{- if eq $id 8 -}}
+{{- $phases = append $phases "partial" -}}
+{{- end -}}
+{{- if not (has $phase $phases) -}}
+{{- fail "invalid phase for this scenario" -}}
+{{- end -}}
+{{- if and (or (eq $id 2) (eq $id 7)) (or (empty .Values.nodeA) (empty .Values.nodeB) (eq .Values.nodeA .Values.nodeB)) -}}
+{{- fail "scenarios 2 and 7 require two different node hostnames" -}}
+{{- end -}}
+{{ include "lab.code" (dict "root" .) }}
+{{- if eq $id 1 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  namespace: {{ $ns }}
+data:
+  upstream: {{ ternary "http://missing-db/work" "http://db/work" (eq $phase "seed") | quote }}
+{{ include "lab.workload" (dict "root" . "name" "db" "port" 8080 "env" (dict "RESPONSE" "record")) }}
+{{ include "lab.service" (dict "root" . "name" "db" "target" "http") }}
+{{ include "lab.workload" (dict "root" . "name" "api-a" "tier" "api" "port" 8080 "config" true "revision" (ternary "clean" "initial" (eq $phase "healthy"))) }}
+{{ include "lab.workload" (dict "root" . "name" "api-b" "tier" "api" "port" 8080 "config" true "revision" (ternary "b" "a" $fault)) }}
+{{ include "lab.service" (dict "root" . "name" "api" "target" "http") }}
+{{- else if eq $id 2 }}
+{{ include "lab.workload" (dict "root" . "name" "api-a" "tier" "api" "node" .Values.nodeA "port" 8080) }}
+{{ include "lab.workload" (dict "root" . "name" "api-b" "tier" "api" "node" .Values.nodeB "port" 8080 "readiness" (ternary "/status" "/healthz" $fault)) }}
+{{ include "lab.service" (dict "root" . "name" "api" "local" true "target" "http") }}
+{{ include "lab.workload" (dict "root" . "name" "client-a" "node" .Values.nodeA "env" (dict "URL" "http://api/work")) }}
+{{ include "lab.workload" (dict "root" . "name" "client-b" "node" .Values.nodeB "env" (dict "URL" "http://api/work")) }}
+{{- else if eq $id 3 }}
+{{ include "lab.workload" (dict "root" . "name" "api-a" "tier" "api" "port" 8080) }}
+{{ include "lab.workload" (dict "root" . "name" "api-b" "tier" "api" "port" 9090) }}
+{{ include "lab.service" (dict "root" . "name" "api" "target" (ternary 8080 "http" $fault)) }}
+{{- else if eq $id 4 }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $peer }}
+{{ include "lab.code" (dict "root" . "namespace" $peer) }}
+{{ include "lab.workload" (dict "root" . "name" "catalog" "port" 8080 "env" (dict "RESPONSE" "dataset-b")) }}
+{{ include "lab.service" (dict "root" . "name" "catalog" "target" "http") }}
+{{ include "lab.workload" (dict "root" . "namespace" $peer "name" "catalog" "port" 8080 "env" (dict "RESPONSE" "dataset-a")) }}
+{{ include "lab.service" (dict "root" . "namespace" $peer "name" "catalog" "target" "http") }}
+{{ include "lab.workload" (dict "root" . "name" "client" "env" (dict "URL" (ternary "http://catalog/work" (printf "http://catalog.%s/work" $peer) $fault) "EXPECTED" "dataset-a")) }}
+{{- else if eq $id 5 }}
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: workload-budget
+  namespace: {{ $ns }}
+spec:
+  hard:
+    pods: {{ ternary "2" "3" (or $fault (eq $phase "seed")) | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: {{ $ns }}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: api}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: api, tier: api}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: {{ .Values.image | quote }}
+          command: [python, -u, /app/lab.py]
+          env:
+            - {name: PORT, value: "8080"}
+            - {name: RESPONSE, value: {{ ternary "v1" "v2" (eq $phase "seed") | quote }}}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 2
+          volumeMounts:
+            - {name: code, mountPath: /app, readOnly: true}
+      volumes:
+        - name: code
+          configMap: {name: lab-app}
+{{ include "lab.service" (dict "root" . "name" "api" "target" 8080) }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $peer }}
+{{ include "lab.code" (dict "root" . "namespace" $peer) }}
+{{ include "lab.workload" (dict "root" . "namespace" $peer "name" "client" "env" (dict "URL" (printf "http://api.%s/work" $ns))) }}
+{{- else if eq $id 6 }}
+{{ include "lab.workload" (dict "root" . "name" "api" "port" 8080 "env" (dict "START_SECONDS" "20") "liveness" true "startup" (not $fault)) }}
+{{ include "lab.service" (dict "root" . "name" "api" "target" "http") }}
+{{- else if eq $id 7 }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $ns }}-data
+spec:
+  capacity: {storage: 64Mi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  local: {path: {{ .Values.dataPath | quote }}}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values: [{{ .Values.nodeA | quote }}]
+  claimRef:
+    namespace: {{ $ns }}
+    name: data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  namespace: {{ $ns }}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: {{ $ns }}-data
+  resources:
+    requests: {storage: 64Mi}
+{{ include "lab.workload" (dict "root" . "name" "db" "port" 8080 "claim" "data" "node" (ternary .Values.nodeB .Values.nodeA $fault) "env" (dict "SQLITE_PATH" (printf "/data/%s-%s.sqlite" $ns .Values.runId) "RESPONSE" "record" "SEED_SQLITE" (ternary "yes" "no" (eq $phase "seed")))) }}
+{{ include "lab.service" (dict "root" . "name" "db" "target" "http" "headless" true) }}
+{{ include "lab.service" (dict "root" . "name" "api" "tier" "db" "target" "http") }}
+{{- else if eq $id 8 }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $peer }}
+{{ include "lab.code" (dict "root" . "namespace" $peer) }}
+{{ include "lab.workload" (dict "root" . "namespace" $peer "name" "db" "port" 8080 "env" (dict "RESPONSE" "record")) }}
+{{ include "lab.service" (dict "root" . "namespace" $peer "name" "db" "target" "http") }}
+{{ include "lab.workload" (dict "root" . "name" "api" "port" 8080 "env" (dict "UPSTREAM" (printf "http://db.%s/work" $peer))) }}
+{{ include "lab.service" (dict "root" . "name" "api" "target" "http") }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend-access
+  namespace: {{ $peer }}
+spec:
+  podSelector:
+    matchLabels: {app: db}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $ns }}
+          podSelector:
+            matchLabels:
+              app: {{ ternary "api-legacy" "api" (or $fault (eq $phase "partial")) }}
+      ports:
+        - {protocol: TCP, port: 8080}
+{{- if $fault }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-egress
+  namespace: {{ $ns }}
+spec:
+  podSelector:
+    matchLabels: {app: api}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $peer }}
+          podSelector:
+            matchLabels: {app: db}
+      ports:
+        - {protocol: TCP, port: 8080}
+{{- end }}
+{{- end }}
+{{- if not (has $id (list 2 4 5)) }}
+{{ include "lab.workload" (dict "root" . "name" "client" "env" (dict "URL" "http://api/work")) }}
+{{- end }}

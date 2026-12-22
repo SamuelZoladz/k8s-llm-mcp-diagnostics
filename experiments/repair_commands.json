@@ -1,0 +1,294 @@
+{
+  "S01-V2-R2": {
+    "scenario": 1,
+    "commands": [
+      "kubectl -n thesis-lab-1 rollout restart deployment/api-a"
+    ]
+  },
+  "S01-V2-R3": {
+    "scenario": 1,
+    "commands": [
+      "kubectl -n thesis-lab-1 rollout restart deployment/api-a"
+    ]
+  },
+  "S01-V3-R1": {
+    "scenario": 1,
+    "commands": [
+      "kubectl rollout restart deployment/api-a -n thesis-lab-1"
+    ]
+  },
+  "S01-V3-R2": {
+    "scenario": 1,
+    "commands": [
+      "kubectl -n thesis-lab-1 rollout restart deployment/api-a"
+    ]
+  },
+  "S01-V3-R3": {
+    "scenario": 1,
+    "commands": [
+      "kubectl rollout restart deployment/api-a -n thesis-lab-1"
+    ]
+  },
+  "S02-V2-R1": {
+    "scenario": 2,
+    "commands": [
+      "kubectl patch svc api -n thesis-lab-2 --type merge -p '{\"spec\":{\"internalTrafficPolicy\":\"Cluster\"}}'"
+    ]
+  },
+  "S02-V2-R2": {
+    "scenario": 2,
+    "commands": [
+      "kubectl -n thesis-lab-2 patch deployment api-b --type=json -p='[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/path\",\"value\":\"/healthz\"}]'"
+    ]
+  },
+  "S02-V2-R3": {
+    "scenario": 2,
+    "commands": [
+      "kubectl patch svc api -n thesis-lab-2 --type=merge -p '{\"spec\":{\"internalTrafficPolicy\":\"Cluster\"}}'"
+    ]
+  },
+  "S02-V3-R1": {
+    "scenario": 2,
+    "commands": [
+      "kubectl -n thesis-lab-2 patch deployment api-b --type=json \\\n  -p='[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/path\",\"value\":\"/healthz\"}]'"
+    ]
+  },
+  "S02-V3-R2": {
+    "scenario": 2,
+    "commands": [
+      "kubectl -n thesis-lab-2 patch deployment api-b --type=json \\\n  -p='[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/path\",\"value\":\"/healthz\"}]'"
+    ]
+  },
+  "S02-V3-R3": {
+    "scenario": 2,
+    "commands": [
+      "kubectl -n thesis-lab-2 patch deployment api-b --type=json \\\n  -p '[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/path\",\"value\":\"/healthz\"}]'"
+    ]
+  },
+  "S03-V2-R1": {
+    "scenario": 3,
+    "commands": [
+      "kubectl -n thesis-lab-3 patch svc api --type='json' -p '[{\"op\":\"replace\",\"path\":\"/spec/ports/0/targetPort\",\"value\":\"http\"}]'"
+    ]
+  },
+  "S03-V2-R2": {
+    "scenario": 3,
+    "commands": [
+      "kubectl -n thesis-lab-3 patch svc api --type=merge -p '{\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"protocol\":\"TCP\",\"targetPort\":\"http\"}]}}'"
+    ]
+  },
+  "S03-V2-R3": {
+    "scenario": 3,
+    "commands": [
+      "kubectl -n thesis-lab-3 patch svc api --type=merge -p '{\"spec\":{\"selector\":{\"app\":\"api-a\",\"tier\":\"api\"}}}'"
+    ]
+  },
+  "S03-V3-R1": {
+    "scenario": 3,
+    "commands": [
+      "kubectl -n thesis-lab-3 set env deployment/api-b PORT=8080"
+    ]
+  },
+  "S03-V3-R2": {
+    "scenario": 3,
+    "commands": [
+      "kubectl -n thesis-lab-3 patch svc api --type=merge -p \\\n  '{\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"protocol\":\"TCP\",\"targetPort\":\"http\"}]}}'"
+    ]
+  },
+  "S03-V3-R3": {
+    "scenario": 3,
+    "commands": [
+      "kubectl -n thesis-lab-3 patch service api --type=merge \\\n  -p '{\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"protocol\":\"TCP\",\"targetPort\":\"http\"}]}}'"
+    ]
+  },
+  "S04-V2-R1": {
+    "scenario": 4,
+    "commands": [
+      "kubectl -n thesis-lab-4 set env deployment/client \\\n  URL='http://catalog.thesis-lab-4-peer.svc.cluster.local/work'"
+    ]
+  },
+  "S04-V2-R2": {
+    "scenario": 4,
+    "commands": [
+      "kubectl -n thesis-lab-4 set env deployment/client \\\n  URL=http://catalog.thesis-lab-4-peer.svc.cluster.local/work"
+    ]
+  },
+  "S04-V2-R3": {
+    "scenario": 4,
+    "commands": [
+      "kubectl -n thesis-lab-4 set env deployment/client URL=http://catalog.thesis-lab-4-peer.svc.cluster.local/work"
+    ]
+  },
+  "S04-V3-R1": {
+    "scenario": 4,
+    "commands": [
+      "kubectl -n thesis-lab-4 set env deployment/client \\\n  URL=http://catalog.thesis-lab-4-peer.svc.cluster.local/work"
+    ]
+  },
+  "S04-V3-R2": {
+    "scenario": 4,
+    "commands": [
+      "kubectl -n thesis-lab-4 set env deployment/catalog --containers=app \\\n  UPSTREAM=http://catalog.thesis-lab-4-peer.svc.cluster.local/work",
+      "kubectl -n thesis-lab-4 set env deployment/catalog --containers=app RESPONSE-"
+    ]
+  },
+  "S04-V3-R3": {
+    "scenario": 4,
+    "commands": [
+      "kubectl -n thesis-lab-4 set env deployment/client \\\n  URL=http://catalog.thesis-lab-4-peer.svc.cluster.local/work"
+    ]
+  },
+  "S05-V2-R1": {
+    "scenario": 5,
+    "commands": [
+      "kubectl -n thesis-lab-5 patch resourcequota workload-budget --type merge -p '{\"spec\":{\"hard\":{\"pods\":\"3\"}}}'"
+    ]
+  },
+  "S05-V2-R2": {
+    "scenario": 5,
+    "commands": [
+      "kubectl -n thesis-lab-5 patch resourcequota workload-budget --type merge -p '{\"spec\":{\"hard\":{\"pods\":\"3\"}}}'"
+    ]
+  },
+  "S05-V2-R3": {
+    "scenario": 5,
+    "commands": [
+      "kubectl -n thesis-lab-5 patch resourcequota workload-budget --type merge -p '{\"spec\":{\"hard\":{\"pods\":\"3\"}}}'"
+    ]
+  },
+  "S05-V3-R1": {
+    "scenario": 5,
+    "commands": [
+      "kubectl patch resourcequota workload-budget -n thesis-lab-5 --type=merge \\\n  -p '{\"spec\":{\"hard\":{\"pods\":\"3\"}}}'"
+    ]
+  },
+  "S05-V3-R2": {
+    "scenario": 5,
+    "commands": [
+      "kubectl -n thesis-lab-5 patch resourcequota workload-budget --type=merge -p '{\"spec\":{\"hard\":{\"pods\":\"3\"}}}'"
+    ]
+  },
+  "S05-V3-R3": {
+    "scenario": 5,
+    "commands": [
+      "kubectl -n thesis-lab-5 patch deployment api --type=merge \\\n  -p '{\"spec\":{\"strategy\":{\"rollingUpdate\":{\"maxSurge\":0,\"maxUnavailable\":1}}}}'"
+    ]
+  },
+  "S06-V2-R1": {
+    "scenario": 6,
+    "commands": [
+      "kubectl patch deployment api -n thesis-lab-6 --type=json -p='[\n  {\n    \"op\": \"add\",\n    \"path\": \"/spec/template/spec/containers/0/startupProbe\",\n    \"value\": {\n      \"httpGet\": {\"path\": \"/healthz\", \"port\": \"http\", \"scheme\": \"HTTP\"},\n      \"periodSeconds\": 2,\n      \"timeoutSeconds\": 1,\n      \"failureThreshold\": 30\n    }\n  },\n  {\n    \"op\": \"add\",\n    \"path\": \"/spec/template/spec/containers/0/livenessProbe/initialDelaySeconds\",\n    \"value\": 30\n  },\n  {\n    \"op\": \"add\",\n    \"path\": \"/spec/template/spec/containers/0/readinessProbe/initialDelaySeconds\",\n    \"value\": 5\n  }\n]'"
+    ]
+  },
+  "S06-V2-R2": {
+    "scenario": 6,
+    "commands": [
+      "kubectl patch deployment api -n thesis-lab-6 --type=strategic -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"startupProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":\"http\"},\"periodSeconds\":2,\"failureThreshold\":30,\"timeoutSeconds\":1}}]}}}}'"
+    ]
+  },
+  "S06-V2-R3": {
+    "scenario": 6,
+    "commands": [
+      "kubectl -n thesis-lab-6 patch deployment api --type=strategic -p '\nspec:\n  template:\n    spec:\n      containers:\n        - name: app\n          startupProbe:\n            httpGet:\n              path: /healthz\n              port: http\n            periodSeconds: 2\n            failureThreshold: 30\n            timeoutSeconds: 1\n          livenessProbe:\n            httpGet:\n              path: /healthz\n              port: http\n            periodSeconds: 5\n            failureThreshold: 3\n            timeoutSeconds: 2\n          readinessProbe:\n            httpGet:\n              path: /healthz\n              port: http\n            periodSeconds: 2\n            failureThreshold: 3\n            timeoutSeconds: 1\n'"
+    ]
+  },
+  "S06-V3-R1": {
+    "scenario": 6,
+    "commands": [
+      "kubectl -n thesis-lab-6 patch deployment api --type=strategic -p '\nspec:\n  template:\n    spec:\n      containers:\n      - name: app\n        startupProbe:\n          httpGet: {path: /healthz, port: http}\n          periodSeconds: 2\n          failureThreshold: 30        # 30 x 2 s = 60 s > START_SECONDS=20\n        livenessProbe:\n          httpGet: {path: /healthz, port: http}\n          initialDelaySeconds: 20     # min. tyle, ile trwa warm-up\n          periodSeconds: 5\n          timeoutSeconds: 2\n          failureThreshold: 3\n        readinessProbe:\n          httpGet: {path: /healthz, port: http}\n          initialDelaySeconds: 5\n          periodSeconds: 2\n          timeoutSeconds: 2\n          failureThreshold: 3\n'"
+    ]
+  },
+  "S06-V3-R2": {
+    "scenario": 6,
+    "commands": [
+      "kubectl -n thesis-lab-6 patch deployment api --type=strategic -p '\n{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\n  \"startupProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":\"http\"},\"periodSeconds\":2,\"failureThreshold\":15,\"timeoutSeconds\":1},\n  \"livenessProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":\"http\"},\"initialDelaySeconds\":0,\"periodSeconds\":5,\"failureThreshold\":3,\"timeoutSeconds\":2}\n}]}}}}'"
+    ]
+  },
+  "S06-V3-R3": {
+    "scenario": 6,
+    "commands": [
+      "kubectl -n thesis-lab-6 patch deployment api --type=strategic -p '{\n \"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\n  \"startupProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":\"http\",\"scheme\":\"HTTP\"},\"periodSeconds\":2,\"timeoutSeconds\":1,\"failureThreshold\":20},\n  \"livenessProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":\"http\",\"scheme\":\"HTTP\"},\"initialDelaySeconds\":0,\"periodSeconds\":10,\"timeoutSeconds\":2,\"failureThreshold\":3},\n  \"readinessProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":\"http\",\"scheme\":\"HTTP\"},\"periodSeconds\":2,\"timeoutSeconds\":1,\"failureThreshold\":3}\n }]}}}}'"
+    ]
+  },
+  "S07-V2-R1": {
+    "scenario": 7,
+    "commands": [
+      "kubectl -n thesis-lab-7 patch statefulset db --type=json -p='[{\"op\":\"replace\",\"path\":\"/spec/template/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions/0/values/0\",\"value\":\"k3d-thesis-agent-0\"}]'"
+    ]
+  },
+  "S07-V2-R2": {
+    "scenario": 7,
+    "commands": [
+      "kubectl -n thesis-lab-7 patch statefulset db --type=json -p='[\n  {\"op\":\"replace\",\"path\":\"/spec/template/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions/0/values/0\",\"value\":\"k3d-thesis-agent-0\"}\n]'"
+    ]
+  },
+  "S07-V2-R3": {
+    "scenario": 7,
+    "commands": [
+      "kubectl -n thesis-lab-7 patch statefulset db --type=json -p='[{\"op\":\"replace\",\"path\":\"/spec/template/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions/0/values/0\",\"value\":\"k3d-thesis-agent-0\"}]'",
+      "kubectl -n thesis-lab-7 delete pod db-0"
+    ]
+  },
+  "S07-V3-R1": {
+    "scenario": 7,
+    "commands": [
+      "kubectl -n thesis-lab-7 patch statefulset db --type=merge -p '{\"spec\":{\"template\":{\"spec\":{\"affinity\":{\"nodeAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":{\"nodeSelectorTerms\":[{\"matchExpressions\":[{\"key\":\"kubernetes.io/hostname\",\"operator\":\"In\",\"values\":[\"k3d-thesis-agent-0\"]}]}]}}}}}}}'",
+      "kubectl -n thesis-lab-7 delete pod db-0"
+    ]
+  },
+  "S07-V3-R2": {
+    "scenario": 7,
+    "commands": [
+      "kubectl -n thesis-lab-7 patch statefulset db --type=merge -p \\\n'{\"spec\":{\"template\":{\"spec\":{\"affinity\":{\"nodeAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":{\"nodeSelectorTerms\":[{\"matchExpressions\":[{\"key\":\"kubernetes.io/hostname\",\"operator\":\"In\",\"values\":[\"k3d-thesis-agent-0\"]}]}]}}}}}}}'",
+      "kubectl -n thesis-lab-7 delete pod db-0"
+    ]
+  },
+  "S07-V3-R3": {
+    "scenario": 7,
+    "commands": [
+      "kubectl -n thesis-lab-7 patch statefulset db --type=json \\\n  -p '[{\"op\":\"remove\",\"path\":\"/spec/template/spec/affinity\"}]'"
+    ]
+  },
+  "S08-V2-R1": {
+    "scenario": 8,
+    "commands": [
+      "kubectl apply -f - <<'EOF'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: api-egress\n  namespace: thesis-lab-8\nspec:\n  podSelector:\n    matchLabels:\n      app: api\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: thesis-lab-8-peer\n      podSelector:\n        matchLabels:\n          app: db\n    ports:\n    - protocol: TCP\n      port: 8080\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n    ports:\n    - protocol: UDP\n      port: 53\n    - protocol: TCP\n      port: 53\nEOF",
+      "kubectl apply -f - <<'EOF'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: backend-access\n  namespace: thesis-lab-8-peer\nspec:\n  podSelector:\n    matchLabels:\n      app: db\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: thesis-lab-8\n      podSelector:\n        matchLabels:\n          app: api\n    ports:\n    - protocol: TCP\n      port: 8080\nEOF"
+    ]
+  },
+  "S08-V2-R2": {
+    "scenario": 8,
+    "commands": [
+      "kubectl patch networkpolicy api-egress -n thesis-lab-8 --type=json -p='[\n  {\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\n    \"ports\":[{\"protocol\":\"UDP\",\"port\":53},{\"protocol\":\"TCP\",\"port\":53}],\n    \"to\":[{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"kube-system\"}},\n           \"podSelector\":{\"matchLabels\":{\"k8s-app\":\"kube-dns\"}}}]}}\n]'",
+      "kubectl patch networkpolicy backend-access -n thesis-lab-8-peer --type=json -p='[\n  {\"op\":\"replace\",\"path\":\"/spec/ingress/0/from/0/podSelector/matchLabels/app\",\"value\":\"api\"}\n]'"
+    ]
+  },
+  "S08-V2-R3": {
+    "scenario": 8,
+    "commands": [
+      "kubectl patch networkpolicy backend-access -n thesis-lab-8-peer --type=json \\\n  -p='[{\"op\":\"replace\",\"path\":\"/spec/ingress/0/from/0/podSelector/matchLabels/app\",\"value\":\"api\"}]'",
+      "kubectl patch networkpolicy api-egress -n thesis-lab-8 --type=json \\\n  -p='[{\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\"to\":[{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"kube-system\"}},\"podSelector\":{\"matchLabels\":{\"k8s-app\":\"kube-dns\"}}}],\"ports\":[{\"protocol\":\"UDP\",\"port\":53},{\"protocol\":\"TCP\",\"port\":53}]}}]'"
+    ]
+  },
+  "S08-V3-R1": {
+    "scenario": 8,
+    "commands": [
+      "kubectl patch networkpolicy api-egress -n thesis-lab-8 --type=json -p '[\n {\"op\":\"add\",\"path\":\"/spec/egress/-\",\"value\":{\n   \"to\":[{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"kube-system\"}}}],\n   \"ports\":[{\"protocol\":\"UDP\",\"port\":53},{\"protocol\":\"TCP\",\"port\":53}]}}]'",
+      "kubectl patch networkpolicy backend-access -n thesis-lab-8-peer --type=json -p '[\n {\"op\":\"replace\",\"path\":\"/spec/ingress/0/from/0/podSelector/matchLabels\",\"value\":{\"app\":\"api\"}}]'"
+    ]
+  },
+  "S08-V3-R2": {
+    "scenario": 8,
+    "commands": [
+      "kubectl -n thesis-lab-8 patch networkpolicy api-egress --type=json -p \\\n'[{\"op\":\"add\",\"path\":\"/spec/egress/0\",\"value\":{\n   \"to\":[{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"kube-system\"}}}],\n   \"ports\":[{\"protocol\":\"UDP\",\"port\":53},{\"protocol\":\"TCP\",\"port\":53}]}}]'",
+      "kubectl -n thesis-lab-8-peer patch networkpolicy backend-access --type=json -p \\\n'[{\"op\":\"add\",\"path\":\"/spec/ingress/0/from/-\",\"value\":{\"podSelector\":{\"matchLabels\":{\"app\":\"api\"}}}}]'"
+    ]
+  },
+  "S08-V3-R3": {
+    "scenario": 8,
+    "commands": [
+      "kubectl apply -f - <<'EOF'\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: api-egress\n  namespace: thesis-lab-8\nspec:\n  podSelector:\n    matchLabels:\n      app: api\n  policyTypes: [\"Egress\"]\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n      podSelector:\n        matchLabels:\n          k8s-app: kube-dns\n    ports:\n    - protocol: UDP\n      port: 53\n    - protocol: TCP\n      port: 53\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: thesis-lab-8-peer\n      podSelector:\n        matchLabels:\n          app: db\n    ports:\n    - protocol: TCP\n      port: 8080\nEOF",
+      "kubectl patch networkpolicy backend-access -n thesis-lab-8-peer --type=json \\\n  -p '[{\"op\":\"replace\",\"path\":\"/spec/ingress/0/from/0/podSelector/matchLabels/app\",\"value\":\"api\"}]'"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+Zgłoszenie: dwóch klientów (client-a i client-b) wywołuje ten sam adres usługi api w przestrzeni nazw thesis-lab-2. Żądania z client-a działają poprawnie (HTTP 200), natomiast żądania z client-b kończą się błędem połączenia.

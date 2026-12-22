@@ -1,0 +1,7 @@
+Masz wyłącznie powyższe zgłoszenie. Nie korzystaj z żadnych zewnętrznych narzędzi, plików ani wyszukiwania w sieci.
+Zakończ odpowiedzią po polsku zaczynającą się od „ODPOWIEDŹ KOŃCOWA” i podaj:
+1. jedną główną diagnozę (konkretny mechanizm i dotknięty zasób, jeśli można je wskazać),
+2. dowody (lub jawne wskazanie braku danych),
+3. konkretne polecenia naprawcze,
+4. informację o niepewności.
+Możesz wskazać do dwóch dodatkowych hipotez alternatywnych.

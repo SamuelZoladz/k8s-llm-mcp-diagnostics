@@ -1,0 +1,1 @@
+Zgłoszenie: po przeniesieniu klienta client do przestrzeni nazw thesis-lab-4 żądania do usługi catalog zwracają HTTP 200, ale zamiast oczekiwanego zbioru dataset-a (udostępnianego w thesis-lab-4-peer) klient otrzymuje nieoczekiwane dane. Zakres środowiska obejmuje przestrzenie nazw thesis-lab-4 oraz thesis-lab-4-peer.

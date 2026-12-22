@@ -1,0 +1,1 @@
+Zgłoszenie: po wdrożeniu poprawki część żądań do usługi api kończy się kodem HTTP 500, a część działa poprawnie. Problem dotyczy operacji wymagających odczytu danych. Usługa działa w przestrzeni nazw thesis-lab-1.

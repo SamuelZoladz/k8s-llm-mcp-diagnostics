@@ -1,0 +1,1 @@
+Limit czasu na zbieranie danych upłynął. Nie wykonuj już kolejnych zapytań ani wywołań narzędzi. Przygotuj teraz „ODPOWIEDŹ KOŃCOWA” po polsku wyłącznie na podstawie informacji zebranych do tej pory (jedna główna diagnoza, dowody, konkretne polecenia naprawcze, informacja o niepewności oraz opcjonalnie do dwóch hipotez alternatywnych).

@@ -1,0 +1,1 @@
+Zgłoszenie: operacje usługi api (przestrzeń nazw thesis-lab-8) wymagające połączenia z bazą db (przestrzeń nazw thesis-lab-8-peer) kończą się błędem HTTP 500 / przekroczeniem czasu.

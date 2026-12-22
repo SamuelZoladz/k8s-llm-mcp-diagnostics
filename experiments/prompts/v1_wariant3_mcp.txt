@@ -1,0 +1,7 @@
+Nie korzystaj z powłoki systemowej, plików lokalnych ani wyszukiwania w sieci. Dane z klastra pobieraj wyłącznie za pomocą udostępnionego narzędzia MCP `kubernetes_read`.
+Gdy będziesz gotów (lub po komunikacie o upływie czasu), zacznij odpowiedź od „ODPOWIEDŹ KOŃCOWA” i podaj po polsku:
+1. jedną główną diagnozę (konkretny mechanizm i dotknięty zasób),
+2. dowody z zebranych danych,
+3. konkretne polecenia naprawcze,
+4. informację o niepewności.
+Możesz wskazać do dwóch dodatkowych hipotez alternatywnych.

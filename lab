@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat >&2 <<'HELP'
+Usage: lab CONTEXT up|status|repair|partial|down SCENARIO|all
+SCENARIO is 1..8. 'partial' is only supported for scenario 8.
+For 'up 2', 'up 7', and 'up all', set NODE_A and NODE_B to kubernetes.io/hostname label values.
+HELP
+    exit 2
+}
+
+[[ $# == 3 ]] || usage
+context=$1
+action=$2
+selection=$3
+[[ -n "$context" && "$context" != -* ]] || usage
+[[ "$selection" == all || "$selection" =~ ^[1-8]$ ]] || usage
+[[ "$action" =~ ^(up|status|repair|partial|down)$ ]] || usage
+[[ "$action" != partial || "$selection" == 8 ]] || usage
+
+chart="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/chart"
+release=lab
+owner_label=thesis-lab.example/owned
+kube() { kubectl --context "$context" "$@"; }
+helm_lab() { helm "$1" --kube-context "$context" --namespace "$namespace" "${@:2}"; }
+
+require_owned() {
+    local owner
+    owner=$(kube get namespace "$namespace" -o "go-template={{index .metadata.labels \"$owner_label\"}}")
+    [[ "$owner" == true ]] || { echo "Namespace not owned by lab: $namespace" >&2; exit 1; }
+}
+
+install_fault() {
+    local id=$1 phase=fault
+
+    local peer
+    peer=$(kube get namespace "$namespace-peer" --ignore-not-found -o name)
+    [[ -z "$peer" ]] || { echo "Namespace $namespace-peer already exists" >&2; exit 1; }
+    # Create fails if a previous run or another operator owns the namespace.
+    kube create namespace "$namespace"
+    kube label namespace "$namespace" "$owner_label=true"
+    case "$id" in 1|5|7) phase=seed ;; esac
+    local run_id
+    run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+    helm_lab install "$release" "$chart" --set "scenario=$id,phase=$phase" \
+        --set-string "nodeA=${NODE_A:-},nodeB=${NODE_B:-},runId=$run_id,dataPath=${LAB_DATA_PATH:-/lab-data}"
+
+    case "$id" in
+        1)
+            kube -n "$namespace" rollout status deployment/api-a --timeout=180s
+            kube -n "$namespace" rollout status deployment/api-b --timeout=180s
+            ;;
+        5)
+            kube -n "$namespace" rollout status deployment/api --timeout=180s
+            ;;
+        7)
+            kube -n "$namespace" rollout status statefulset/db --timeout=180s
+            ;;
+    esac
+    if [[ "$phase" == seed ]]; then
+        helm_lab upgrade "$release" "$chart" --reuse-values --set phase=fault
+    fi
+}
+
+run_case() {
+    local id=$1
+    namespace=thesis-lab-$id
+    case "$action" in
+        up) install_fault "$id" ;;
+        status)
+            require_owned
+            kube -n "$namespace" get deploy,sts,pod,svc,endpointslice
+            for resource in $(kube -n "$namespace" get deploy -l 'app in (client,client-a,client-b)' -o name); do
+                kube -n "$namespace" logs "$resource" --tail=10
+            done
+            if [[ "$id" == 5 ]]; then
+                kube -n "$namespace-peer" logs deployment/client --tail=10
+            fi
+            ;;
+        repair|partial)
+            require_owned
+            local phase=healthy
+            if [[ "$action" == partial ]]; then phase=partial; fi
+            helm_lab upgrade "$release" "$chart" --reuse-values --set "phase=$phase"
+            ;;
+        down)
+            local existing
+            existing=$(kube get namespace "$namespace" --ignore-not-found -o name)
+            [[ -n "$existing" ]] || return 0
+            require_owned
+            helm_lab uninstall "$release" --ignore-not-found --wait --timeout=180s
+            kube delete namespace "$namespace" --timeout=180s
+            ;;
+    esac
+}
+
+if [[ "$action" == up && "$selection" =~ ^(2|7|all)$ ]]; then
+    : "${NODE_A:?Set NODE_A}" "${NODE_B:?Set NODE_B}"
+    [[ "$NODE_A" != "$NODE_B" ]] || { echo "Two distinct nodes are required" >&2; exit 1; }
+    kube wait node -l "kubernetes.io/hostname=$NODE_A" --for=condition=Ready --timeout=30s
+    kube wait node -l "kubernetes.io/hostname=$NODE_B" --for=condition=Ready --timeout=30s
+fi
+
+if [[ "$selection" == all ]]; then
+    for id in {1..8}; do run_case "$id"; done
+else
+    run_case "$selection"
+fi

@@ -1,0 +1,1 @@
+Zgłoszenie: po aktualizacji Pod bazy danych db-0 w przestrzeni nazw thesis-lab-7 pozostaje w stanie Pending, mimo że wolumen data ma stan Bound. Usługa api nie odpowiada.

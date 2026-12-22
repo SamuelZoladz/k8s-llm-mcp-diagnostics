@@ -1,0 +1,5 @@
+apiVersion: v2
+name: thesis-lab
+description: Reproducible Kubernetes incident fixtures
+version: 0.1.0
+type: application
